@@ -98,9 +98,11 @@ services:
       - KAFKA_NUM_PARTITIONS=3
 
   otel_collector:
-    image: otel/opentelemetry-collector
+    image: otel/opentelemetry-collector-contrib # contrib build includes the kafkametrics receiver
     volumes:
-      - ./otel-collector-config.yaml:/etc/otelcol/config.yaml
+      - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml
+    depends_on:
+      - kafka
     ports:
       - 4317:4317 # OTLP grpc receiver
       - 4318:4318 # OTLP http receiver
