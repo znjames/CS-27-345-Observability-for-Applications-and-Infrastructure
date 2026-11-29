@@ -71,6 +71,11 @@ services:
       - MARIADB_USER=${LOCATIONS_DB_USER}
       - MARIADB_PASSWORD=${LOCATIONS_DB_PASSWD}
 
+  kafka:
+    image: apache/kafka:4.4.0
+    ports:
+      - 9092:9092
+
   otel_collector:
     image: otel/opentelemetry-collector
     volumes:
