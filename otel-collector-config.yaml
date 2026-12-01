@@ -23,6 +23,9 @@ exporters:
   debug:
     verbosity: detailed
 
+  prometheus:
+    endpoint: 0.0.0.0:9464
+
 service:
   pipelines:
     traces:
@@ -30,7 +33,7 @@ service:
       exporters: [otlp/jaeger, debug]
     metrics:
       receivers: [otlp, kafkametrics]
-      exporters: [debug]
+      exporters: [prometheus,debug]
     logs:
       receivers: [otlp]
       exporters: [debug]

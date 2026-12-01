@@ -70,6 +70,8 @@ services:
       - MARIADB_DATABASE=${DB_NAME}
       - MARIADB_USER=${DB_USER}
       - MARIADB_PASSWORD=${DB_PASSWD}
+    volumes:
+      - accounts-data:/var/lib/mysql
 
   locations_mariadb:
     image: mariadb
@@ -86,6 +88,8 @@ services:
       - MARIADB_DATABASE=${LOCATIONS_DB_NAME}
       - MARIADB_USER=${LOCATIONS_DB_USER}
       - MARIADB_PASSWORD=${LOCATIONS_DB_PASSWD}
+    volumes:
+      - locations-data:/var/lib/mysql
 
   kafka:
     image: apache/kafka:4.4.0
@@ -127,3 +131,32 @@ services:
       - COLLECTOR_OTLP_ENABLED=true
     volumes:
       - ./jaeger-data:/tmp
+
+
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    configs:
+      - source: prometheus-config
+        target: /etc/prometheus/prometheus.yml
+    depends_on:
+      - otel_collector
+    volumes:
+      - prometheus-data:/prometheus
+
+configs:
+  prometheus-config:
+    content: |
+      global:
+        scrape_interval: 15s
+
+      scrape_configs:
+        - job_name: otel-collector
+          static_configs:
+            - targets: ["otel_collector:9464"]
+
+volumes:
+  accounts-data:
+  locations-data:
+  prometheus-data:
