@@ -1,4 +1,6 @@
+from datetime import datetime, timezone
 from db_helper import get_db_connection
+from transaction.publisher import publish_transaction
 import mariadb
 
 
@@ -32,7 +34,19 @@ def record_transaction(username, tx_type, amount):
             "VALUES (?, ?, ?, ?)",
             (user_id, tx_type, amount, new_balance),
         )
+        tx_id = cur.lastrowid
         conn.commit()
+
+        # Publish to Kafka only if the commit succeeds
+        publish_transaction({
+            "transaction_id": tx_id,
+            "user_id": user_id,
+            "username": username,
+            "type": tx_type,
+            "amount": str(amount),
+            "balance_after": str(new_balance),
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        })
         return "ok"
     except mariadb.Error as e:
         print(f"Transaction error: {e}")

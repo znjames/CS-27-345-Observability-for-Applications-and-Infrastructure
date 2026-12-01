@@ -1,4 +1,5 @@
-mariadb otel integration
-prometheus container
-prometheus integration with otel
-kafka container
+mariadb otel integration            TODO
+prometheus container                TODO
+prometheus integration with otel    TODO
+kafka container                     DONE
+fraud detection                     DONE

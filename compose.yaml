@@ -18,11 +18,27 @@ services:
       mariadb:
         condition: service_healthy
         restart: true
+      kafka:
+        condition: service_started
     environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:19092
+      - KAFKA_TRANSACTIONS_TOPIC=${KAFKA_TRANSACTIONS_TOPIC}
       - DB_HOST=mariadb
       - DB_USER=${DB_USER}
       - DB_PASSWD=${DB_PASSWD}
       - DB_NAME=${DB_NAME}
+      - OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT}
+      - OTEL_EXPORTER_OTLP_PROTOCOL=${OTEL_EXPORTER_OTLP_PROTOCOL}
+
+  fraud:
+    build: fraud/
+    depends_on:
+      - kafka
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:19092
+      - KAFKA_TRANSACTIONS_TOPIC=${KAFKA_TRANSACTIONS_TOPIC}
+      - KAFKA_ALERTS_TOPIC=${KAFKA_ALERTS_TOPIC}
+      - FRAUD_RATE=${FRAUD_RATE}
       - OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT}
       - OTEL_EXPORTER_OTLP_PROTOCOL=${OTEL_EXPORTER_OTLP_PROTOCOL}
 
@@ -75,10 +91,34 @@ services:
     volumes:
       - locations-data:/var/lib/mysql
 
+  kafka:
+    image: apache/kafka:4.4.0
+    ports:
+      - 9092:9092 # host access (localhost:9092)
+    environment:
+      # Single-node KRaft broker + controller
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      # PLAINTEXT is for other containers (kafka:19092), PLAINTEXT_HOST for the host machine
+      - KAFKA_LISTENERS=PLAINTEXT://:19092,CONTROLLER://:9093,PLAINTEXT_HOST://:9092
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:19092,PLAINTEXT_HOST://localhost:9092
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0
+      - KAFKA_AUTO_CREATE_TOPICS_ENABLE=true
+      - KAFKA_NUM_PARTITIONS=3
+
   otel_collector:
-    image: otel/opentelemetry-collector
+    image: otel/opentelemetry-collector-contrib # contrib build includes the kafkametrics receiver
     volumes:
-      - ./otel-collector-config.yaml:/etc/otelcol/config.yaml
+      - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml
+    depends_on:
+      - kafka
     ports:
       - 4317:4317 # OTLP grpc receiver
       - 4318:4318 # OTLP http receiver

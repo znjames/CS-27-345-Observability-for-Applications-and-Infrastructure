@@ -2,5 +2,6 @@ flask
 flask_cors
 flask-jwt-extended
 mariadb
+kafka-python
 opentelemetry-distro 
 opentelemetry-exporter-otlp
