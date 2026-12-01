@@ -20,6 +20,6 @@ Applications can have numerous services with their own metrics, logs, and alerts
 ## Kafka
 
 Transactions are added to both the banking database and the Kafka topic `transactions`. The fraud detection service consumes the transaction messages and publishes to the Kafka topic `alerts`. To view these alerts run the following command:\
-`docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh   --bootstrap-server kafka:19092 --topic alerts --from-beginning`
+`docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server kafka:19092 --topic alerts --from-beginning`
 
 By default, 1 in 10 transactions are flagged as fraud. In the future, a notification service will subscribe to the `alerts`.
