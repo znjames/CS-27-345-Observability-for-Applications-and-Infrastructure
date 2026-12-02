@@ -26,13 +26,16 @@ exporters:
   prometheus:
     endpoint: 0.0.0.0:9464
 
+connectors:
+  spanmetrics:
+
 service:
   pipelines:
     traces:
       receivers: [otlp]
-      exporters: [otlp/jaeger, debug]
+      exporters: [otlp/jaeger, debug, spanmetrics]
     metrics:
-      receivers: [otlp, kafkametrics]
+      receivers: [otlp, kafkametrics, spanmetrics]
       exporters: [prometheus,debug]
     logs:
       receivers: [otlp]
