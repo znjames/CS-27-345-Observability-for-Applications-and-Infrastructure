@@ -1,5 +1,11 @@
 mariadb otel integration            TODO
-prometheus container                TODO
-prometheus integration with otel    TODO
+prometheus container                DONE
+prometheus integration with otel    DONE
 kafka container                     DONE
 fraud detection                     DONE
+add a destination for logs          TODO
+locations endpoint telemetry        TODO
+alerts service                      TODO
+alerts service telemetry            TODO
+test page (flags)                   TODO
+rewards service                     TODO
