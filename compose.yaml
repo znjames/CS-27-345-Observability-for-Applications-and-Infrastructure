@@ -15,7 +15,7 @@ services:
     ports:
       - "8000"
     depends_on:
-      mariadb:
+      banking_db:
         condition: service_healthy
         restart: true
       kafka:
@@ -23,10 +23,10 @@ services:
     environment:
       - KAFKA_BOOTSTRAP_SERVERS=kafka:19092
       - KAFKA_TRANSACTIONS_TOPIC=${KAFKA_TRANSACTIONS_TOPIC}
-      - DB_HOST=mariadb
-      - DB_USER=${DB_USER}
-      - DB_PASSWD=${DB_PASSWD}
-      - DB_NAME=${DB_NAME}
+      - DB_HOST=banking_db
+      - DB_USER=${BANKING_DB_USER}
+      - DB_PASSWD=${BANKING_DB_PASSWD}
+      - DB_NAME=${BANKING_DB_NAME}
       - OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT}
       - OTEL_EXPORTER_OTLP_PROTOCOL=${OTEL_EXPORTER_OTLP_PROTOCOL}
 
@@ -47,18 +47,18 @@ services:
     ports:
       - "8001"
     depends_on:
-      locations_mariadb:
+      locations_db:
         condition: service_healthy
     environment:
-      - DB_HOST=locations_mariadb
+      - DB_HOST=locations_db
       - DB_USER=${LOCATIONS_DB_USER}
       - DB_PASSWD=${LOCATIONS_DB_PASSWD}
       - DB_NAME=${LOCATIONS_DB_NAME}
     
-  mariadb:
+  banking_db:
     image: mariadb
     ports:
-      - "${DB_PORT}:3306" # database port is exposed for testing
+      - "${BANKING_DB_PORT}:3306" # database port is exposed for testing
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       start_period: 10s
@@ -67,13 +67,13 @@ services:
       retries: 3
     environment:
       - MARIADB_ROOT_PASSWORD=admin
-      - MARIADB_DATABASE=${DB_NAME}
-      - MARIADB_USER=${DB_USER}
-      - MARIADB_PASSWORD=${DB_PASSWD}
+      - MARIADB_DATABASE=${BANKING_DB_NAME}
+      - MARIADB_USER=${BANKING_DB_USER}
+      - MARIADB_PASSWORD=${BANKING_DB_PASSWD}
     volumes:
       - accounts-data:/var/lib/mysql
 
-  locations_mariadb:
+  locations_db:
     image: mariadb
     ports:
       - "${LOCATIONS_DB_PORT}:3306"
