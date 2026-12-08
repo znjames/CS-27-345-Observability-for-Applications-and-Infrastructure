@@ -10,6 +10,8 @@ services:
       - locations
       - otel_collector
 
+  
+
   banking:
     build: banking/
     ports:
@@ -122,6 +124,8 @@ services:
     ports:
       - 4317:4317 # OTLP grpc receiver
       - 4318:4318 # OTLP http receiver
+      - "8888:8888"   # Prometheus metrics
+      - "8889:8889"
   
   jaeger:
     image: jaegertracing/all-in-one
@@ -149,6 +153,31 @@ services:
     volumes:
       - prometheus-data:/prometheus
 
+  loki:
+    image: grafana/loki:3.4.2
+    container_name: loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki-config.yaml:/etc/loki/config.yaml
+      - loki-data:/loki
+    command: -config.file=/etc/loki/config.yaml
+    
+
+  grafana:
+    image: grafana/grafana:10.3.1
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./grafana-provisioning:/etc/grafana/provisioning
+      - grafana-data:/var/lib/grafana
+    
+    depends_on:
+      - loki
+
 configs:
   prometheus-config:
     content: |
@@ -160,7 +189,11 @@ configs:
           static_configs:
             - targets: ["otel_collector:9464"]
 
+
+
 volumes:
   accounts-data:
   locations-data:
   prometheus-data:
+  loki-data:
+  grafana-data:
