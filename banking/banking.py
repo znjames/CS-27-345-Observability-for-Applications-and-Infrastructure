@@ -15,19 +15,20 @@ app.config["JWT_SECRET_KEY"] = "supersecretkey"
 
 jwt = JWTManager(app)
 
-# Configure logging for Gunicorn
-if __name__ != '__main__':
-    gunicorn_logger = logging.getLogger('gunicorn.error')
-    app.logger.handlers = gunicorn_logger.handlers
-    app.logger.setLevel(gunicorn_logger.level)
-
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("banking")
 
 def parse_amount(value):
     try:
         amount = Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     except (InvalidOperation, ValueError):
         return None
-    return amount if amount > 0 else None
+
+    if amount <= 0:
+        logger.warning(f"Amount cannot be negative or zero: {amount}")
+        return None
+    return amount
 
 
 @app.route("/api/banking/login", methods=["POST"])
@@ -63,7 +64,7 @@ def login():
         return jsonify({"message": "Invalid credentials"}), 401
 
     except mariadb.Error as e:
-        app.logger.error(f"Error during authentication: {e}")
+        logger.error(f"Error during authentication: {e}")
         return jsonify({"message": "Internal server error"}), 500
     finally:
         cur.close()
@@ -98,7 +99,7 @@ def get_balance():
         }), 200
 
     except mariadb.Error as e:
-        app.logger.error(f"Balance error: {e}")
+        logger.error(f"Balance error: {e}")
         return jsonify({"message": "Internal server error"}), 500
     finally:
         cur.close()

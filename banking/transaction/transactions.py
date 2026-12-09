@@ -3,11 +3,15 @@ from db_helper import get_db_connection
 from transaction.publisher import publish_transaction
 import mariadb
 
+import logging
+
+logger = logging.getLogger("banking")
 
 def record_transaction(username, tx_type, amount):
     """Returns 'ok', 'insufficient_funds', 'not_found', or 'error'."""
     conn = get_db_connection()
     if not conn:
+        logger.error("No Database Connection")
         return "error"
     cur = conn.cursor()
     try:
@@ -19,6 +23,7 @@ def record_transaction(username, tx_type, amount):
         row = cur.fetchone()
         if row is None:
             conn.rollback()
+            logger.error(f"user not found: {username}")
             return "not_found"
 
         user_id, balance = row
@@ -26,6 +31,7 @@ def record_transaction(username, tx_type, amount):
 
         if new_balance < 0:
             conn.rollback()
+            logger.warning(f"{username} has insufficient funds: balance={balance}, transaction_amnt={amount}")
             return "insufficient_funds"
 
         cur.execute("UPDATE users SET balance = ? WHERE id = ?", (new_balance, user_id))
@@ -49,7 +55,7 @@ def record_transaction(username, tx_type, amount):
         })
         return "ok"
     except mariadb.Error as e:
-        print(f"Transaction error: {e}")
+        logger.error(f"Transaction error: {e}")
         conn.rollback()
         return "error"
     finally:

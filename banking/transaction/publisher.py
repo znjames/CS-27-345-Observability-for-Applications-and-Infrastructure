@@ -6,7 +6,7 @@ import threading
 from kafka import KafkaProducer
 from kafka.errors import KafkaError
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("banking")
 
 KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
 TRANSACTIONS_TOPIC = os.getenv("KAFKA_TRANSACTIONS_TOPIC", "transactions")

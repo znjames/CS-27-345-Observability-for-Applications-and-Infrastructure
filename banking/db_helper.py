@@ -2,6 +2,9 @@ from werkzeug.security import generate_password_hash
 import mariadb
 import os
 import sys
+import logging
+
+logger = logging.getLogger(__name__)
 
 # Returns a mariadb connection object using preconfigured connection parameters
 def get_db_connection():
@@ -15,14 +18,14 @@ def get_db_connection():
         )
         return conn
     except mariadb.Error as e:
-        print(f"Error connecting to MariaDB: {e}")
+        logger.error(f"Error connecting to MariaDB: {e}")
         return None
 
 # Initializes necessary tables if they don't exist
 def init_db():
     conn = get_db_connection()
     if not conn:
-        print("Could not connect to database on startup.")
+        logger.error("Could not connect to database on startup.")
         sys.exit(1)
 
     cur = conn.cursor()
@@ -65,9 +68,9 @@ def init_db():
             ("admin", admin_pass_hash),
         )
         conn.commit()
-        print("Database schema verified.")
+        logger.info("Database schema verified.")
     except mariadb.Error as e:
-        print(f"Error initializing database: {e}")
+        logger.error(f"Error initializing database: {e}")
         conn.rollback()
     finally:
         cur.close()
