@@ -6,12 +6,20 @@ import mariadb
 from flask_jwt_extended import JWTManager, jwt_required, get_jwt_identity, create_access_token
 from transaction.transactions import record_transaction, get_transaction_history
 
+import logging
+
 
 app = Flask(__name__)
 
 app.config["JWT_SECRET_KEY"] = "supersecretkey"
 
 jwt = JWTManager(app)
+
+# Configure logging for Gunicorn
+if __name__ != '__main__':
+    gunicorn_logger = logging.getLogger('gunicorn.error')
+    app.logger.handlers = gunicorn_logger.handlers
+    app.logger.setLevel(gunicorn_logger.level)
 
 
 def parse_amount(value):

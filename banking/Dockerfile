@@ -31,4 +31,6 @@ CMD ["opentelemetry-instrument", \
     "--metrics_exporter", "otlp", \
     "--logs_exporter", "otlp", \
     "--service_name", "banking", \
-    "gunicorn", "banking:app", "--bind", "0.0.0.0:8000"]
+    "gunicorn", "banking:app", \
+    "--bind", "0.0.0.0:8000", \
+    "--log-level=debug"]
