@@ -92,7 +92,7 @@ services:
       - locations-data:/var/lib/mysql
 
   kafka:
-    image: apache/kafka:4.4.0
+    image: apache/kafka
     ports:
       - 9092:9092 # host access (localhost:9092)
     environment:
@@ -151,7 +151,7 @@ services:
       - prometheus-data:/prometheus
 
   loki:
-    image: grafana/loki:3.4.2
+    image: grafana/loki
     container_name: loki
     ports:
       - "3100:3100"
@@ -162,7 +162,7 @@ services:
     
 
   grafana:
-    image: grafana/grafana:10.3.1
+    image: grafana/grafana
     container_name: grafana
     ports:
       - "3000:3000"

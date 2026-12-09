@@ -61,7 +61,7 @@ service:
 
     metrics:
       receivers: [otlp, kafkametrics, spanmetrics]
-      exporters: [prometheus,debug, otlphttp/loki]
+      exporters: [prometheus, debug]
   
     logs/otlp:
       receivers: [otlp]
